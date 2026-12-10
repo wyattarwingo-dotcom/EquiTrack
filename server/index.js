@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import express from 'express'
 import cors from 'cors'
 import 'dotenv/config'
@@ -20,6 +22,18 @@ app.use('/uploads', express.static(UPLOAD_DIR))
 app.use('/api/auth', authRoutes)
 app.use('/api/reports', reportRoutes)
 
+// In production the same server also serves the built website (the `dist` folder),
+// so the whole app lives behind one link. Any non-API route falls back to index.html
+// so React Router pages (like /signin) still work on refresh.
+const dist = path.join(import.meta.dirname, '..', 'dist')
+if (fs.existsSync(dist)) {
+  app.use(express.static(dist))
+  app.get('/{*splat}', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next()
+    res.sendFile(path.join(dist, 'index.html'))
+  })
+}
+
 // Catch-all error handler so a DB hiccup returns JSON instead of crashing
 app.use((err, _req, res, _next) => {
   console.error(err)
@@ -27,4 +41,4 @@ app.use((err, _req, res, _next) => {
 })
 
 const port = process.env.PORT || 3001
-app.listen(port, () => console.log(`EquiTrack API running on http://localhost:${port}`))
+app.listen(port, () => console.log(`EquiTrack running on port ${port}`))

@@ -7,6 +7,8 @@ const pool = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'equitrack',
+  // Cloud MySQL hosts require an encrypted connection; set DB_SSL=true there (leave unset locally)
+  ssl: process.env.DB_SSL ? { rejectUnauthorized: false } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
 })
