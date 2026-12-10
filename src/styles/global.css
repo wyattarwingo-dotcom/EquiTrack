@@ -398,3 +398,54 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .page-gap { padding: 0 4px; color: var(--text-muted); }
 @media (max-width: 400px) { .page-btn { min-width: 34px; padding: 7px 9px; } }
+
+/* ================= MOBILE POLISH (phones) ================= */
+/* Placed last so these rules override the base styles above. Desktop is untouched. */
+@media (max-width: 600px) {
+  /* Navbar: brand on the first row, links on a second row, so nothing runs off the screen */
+  .navbar { flex-wrap: wrap; padding-top: 6px; padding-bottom: 10px; }
+  .nav-left { width: 100%; }
+  .nav-actions {
+    width: 100%; justify-content: space-between; gap: 8px;
+    margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .navbar .btn-primary { padding: 7px 14px; }
+
+  /* Filters: the dropdowns share the row and shrink (long building names are cut with "…")
+     instead of stretching the whole page sideways. 16px text stops iPhones zooming in on tap. */
+  .filter-bar { gap: 10px; }
+  .search { min-width: 0; flex-basis: 100%; }
+  .filters { width: 100%; gap: 8px; }
+  .filters select {
+    flex: 1 1 0; min-width: 0; max-width: 100%;
+    font-size: 1rem; text-overflow: ellipsis;
+  }
+
+  /* Heading row: smaller title and button so they sit side by side */
+  .toolbar { flex-wrap: wrap; }
+  .section-title { font-size: 1.25rem; }
+  .toolbar .btn-outline { padding: 9px 14px; font-size: 0.7rem; white-space: nowrap; }
+
+  /* Cards: the status badge sits above the title instead of covering it */
+  .card-top { justify-content: flex-start; gap: 6px; }
+  .badge { position: static; align-self: flex-start; }
+  .card-title {
+    max-width: 100%; overflow-wrap: anywhere; overflow: hidden;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
+  }
+  .card-hint { margin-top: auto; }
+
+  /* Pop-ups */
+  .modal { padding: 20px 16px; max-height: 90vh; max-height: 90dvh; }
+  .modal-close { top: 2px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; }
+  .modal-img { height: 180px; }
+  .modal-select { font-size: 1rem; padding: 6px 8px; }
+  .report-form input, .report-form select, .report-form textarea { font-size: 1rem; }
+
+  .auth-page { min-height: 100vh; min-height: 100dvh; }
+}
+
+/* very small phones: one card per row */
+@media (max-width: 340px) {
+  .grid { grid-template-columns: 1fr; }
+}
