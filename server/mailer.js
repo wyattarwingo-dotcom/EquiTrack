@@ -8,6 +8,10 @@ const transporter = GMAIL_USER && GMAIL_APP_PASSWORD
   ? nodemailer.createTransport({
       service: 'gmail',
       auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+      // Fail fast if the host blocks SMTP (e.g. Render's free tier) instead of hanging the request
+      connectionTimeout: 6000,
+      greetingTimeout: 6000,
+      socketTimeout: 10000,
     })
   : null
 
