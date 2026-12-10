@@ -41,3 +41,18 @@ CREATE TABLE IF NOT EXISTS password_resets (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_user (user_id)
 );
+
+-- Sign-ups waiting for their emailed code. A row becomes a real user only after the
+-- code is verified, so nobody can register an email address they don't own.
+CREATE TABLE IF NOT EXISTS pending_registrations (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  name          VARCHAR(100) NOT NULL,
+  student_id    VARCHAR(20) NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  code_hash     VARCHAR(255) NOT NULL,
+  expires_at    DATETIME NOT NULL,
+  attempts      INT NOT NULL DEFAULT 0,
+  sent_at       DATETIME NOT NULL,
+  created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

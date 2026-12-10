@@ -21,6 +21,7 @@ You can also create your own student account with any `@usc.edu.ph` email on the
 ## Features
 
 - **Accounts:** sign up and log in (school email `@usc.edu.ph` only); the session survives a page refresh
+- **Email verification:** sign-up sends a 6-digit code to the school email (expires in 10 minutes, limited attempts, 60-second resend gap). The account is only created once the code is entered, so nobody can register an address they don't own
 - **Password reset:** forgot-password flow with a 6-digit code sent by email (expires in 10 minutes, limited attempts)
 - **Reports:** submit a report with a title, description, building, room and an optional photo
 - **Browse:** search by keyword, filter by status and building, and paginate the results (6 per page)
@@ -92,7 +93,7 @@ equitrack/
 | `BREVO_API_KEY`, `BREVO_SENDER` | send reset emails through Brevo (used on the live site) |
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | optional: send reset emails through Gmail (local only) |
 
-If no email settings are provided, the reset code is printed in the server log instead of being emailed.
+If no email settings are provided, reset and verification codes are printed in the server log instead of being emailed (handy for local testing).
 
 ## Deployment
 
@@ -101,6 +102,7 @@ The live site is a single Render web service: the Express server also serves the
 - **Build command:** `npm install --include=dev && npm run build && cd server && npm install`
 - **Start command:** `cd server && node index.js`
 - The database is a free TiDB Cloud cluster (tables created with `server/schema.cloud.sql`).
+- **Already deployed before email verification was added?** Re-run `server/schema.cloud.sql` once. It only creates the new `pending_registrations` table and leaves existing data alone.
 - All settings are provided as environment variables on Render. No secrets are stored in this repository.
 
 **Notes about the free hosting:**
@@ -112,7 +114,9 @@ The live site is a single Render web service: the Express server also serves the
 
 | Method | Endpoint | Access | Description |
 |--------|----------|--------|-------------|
-| POST | `/api/auth/register` | public | Create a student account |
+| POST | `/api/auth/register` | public | Start sign-up: validate the form and email a 6-digit code |
+| POST | `/api/auth/verify-email` | public | Check the code, create the student account and log in |
+| POST | `/api/auth/resend-verification` | public | Email a fresh code for a sign-up in progress |
 | POST | `/api/auth/login` | public | Log in, returns a token |
 | GET | `/api/auth/me` | logged in | Current user |
 | POST | `/api/auth/forgot` | public | Email a reset code |

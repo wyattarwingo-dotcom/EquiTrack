@@ -21,8 +21,12 @@ export default function AuthProvider({ children }) {
     setUser(data.user)
   }
 
-  const register = async (fields) => {
-    const data = await api.post('/auth/register', fields)
+  // Step 1 of sign-up: the server emails a code. No account (or token) exists yet.
+  const register = (fields) => api.post('/auth/register', fields)
+
+  // Step 2: the right code creates the account and signs the user in.
+  const verifyEmail = async (email, code) => {
+    const data = await api.post('/auth/verify-email', { email, code })
     setToken(data.token)
     setUser(data.user)
   }
@@ -33,7 +37,7 @@ export default function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, verifyEmail, logout }}>
       {children}
     </AuthContext.Provider>
   )

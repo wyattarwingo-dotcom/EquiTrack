@@ -4,6 +4,7 @@ import AuthCard from '../components/AuthCard'
 import TextInput from '../components/TextInput'
 import { MailIcon, LockIcon } from '../components/Icons'
 import useAuth from '../hooks/useAuth'
+import { api } from '../api'
 
 export default function SignInPage() {
   const navigate = useNavigate()
@@ -26,6 +27,13 @@ export default function SignInPage() {
       await login(email, password)
       navigate('/')
     } catch (err) {
+      if (err.data?.needsVerification) {
+        // signed up earlier but never entered the code: send a fresh one and continue there
+        const cleanEmail = email.trim().toLowerCase()
+        await api.post('/auth/resend-verification', { email: cleanEmail }).catch(() => {})
+        navigate('/verify-email', { state: { email: cleanEmail } })
+        return
+      }
       setError(err.message)
     } finally {
       setBusy(false)

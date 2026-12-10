@@ -24,7 +24,11 @@ async function request(path, { method = 'GET', body } = {}) {
   }
 
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || 'Request failed.')
+  if (!res.ok) {
+    const err = new Error(data.error || 'Request failed.')
+    err.data = data // extra fields from the server, e.g. needsVerification
+    throw err
+  }
   return data
 }
 

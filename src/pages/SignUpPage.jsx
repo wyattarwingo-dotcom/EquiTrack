@@ -33,8 +33,8 @@ export default function SignUpPage() {
     setError('')
     setBusy(true)
     try {
-      await register({ name, email, password, studentId })
-      navigate('/')
+      const data = await register({ name, email, password, studentId })
+      navigate('/verify-email', { state: { email: data.email } })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -69,7 +69,7 @@ export default function SignUpPage() {
         {error && <p className="form-error">{error}</p>}
 
         <button type="submit" className="btn-block" disabled={busy}>
-          {busy ? 'Creating account…' : 'Create Account'}
+          {busy ? 'Sending code…' : 'Create Account'}
         </button>
       </form>
 
